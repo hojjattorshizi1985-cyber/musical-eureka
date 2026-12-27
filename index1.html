@@ -1,0 +1,1846 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="ضبط هوشمند" />
+  <meta name="theme-color" content="#0b132b" />
+  <title>دستیار ضبط و تفکیک هوشمند جلسات</title>
+  <style>
+    :root {
+      --bg-main: #070d1f;
+      --bg-card: rgba(17, 27, 54, 0.85);
+      --bg-glass: rgba(255, 255, 255, 0.05);
+      --border: rgba(212, 175, 55, 0.25);
+      --gold: #d4af37;
+      --gold-light: #f3d576;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --danger: #ef4444;
+      --success: #10b981;
+      --info: #38bdf8;
+      --font-size: 16px;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Tahoma, Arial, sans-serif;
+    }
+
+    html, body {
+      height: 100%;
+      width: 100%;
+      background: radial-gradient(circle at top right, #111f44 0%, #070d1f 65%);
+      color: var(--text-main);
+      overflow: hidden;
+    }
+
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      height: 100dvh;
+      padding-top: var(--safe-top);
+      padding-bottom: var(--safe-bottom);
+    }
+
+    /* Header */
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 14px;
+      background: rgba(11, 19, 43, 0.92);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+      z-index: 20;
+      gap: 8px;
+    }
+
+    .brand {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .brand h1 {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--gold-light);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--text-muted);
+    }
+
+    .status-dot.recording {
+      background: var(--danger);
+      box-shadow: 0 0 10px var(--danger);
+      animation: pulse 1.2s infinite;
+    }
+
+    .status-dot.processing {
+      background: var(--gold);
+      animation: pulse 0.8s infinite;
+    }
+
+    .status-dot.ready {
+      background: var(--success);
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(1.25); }
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .icon-btn {
+      background: var(--bg-glass);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      border-radius: 10px;
+      padding: 7px 10px;
+      font-size: 13px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      transition: all 0.2s;
+    }
+
+    .icon-btn:active {
+      transform: scale(0.95);
+      background: rgba(212, 175, 55, 0.2);
+    }
+
+    .icon-btn.gold {
+      border-color: var(--gold);
+      color: var(--gold-light);
+      background: rgba(212, 175, 55, 0.12);
+    }
+
+    /* Toolbar for Session Name, Zoom & Copy */
+    .sub-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 14px;
+      background: rgba(13, 22, 46, 0.75);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .session-title-input {
+      flex: 1;
+      min-width: 140px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 8px;
+      padding: 6px 10px;
+      color: var(--text-main);
+      font-size: 13px;
+      outline: none;
+    }
+
+    .session-title-input:focus {
+      border-color: var(--gold);
+    }
+
+    .zoom-controls {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .zoom-btn {
+      background: var(--bg-glass);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: var(--text-main);
+      border-radius: 8px;
+      width: 32px;
+      height: 30px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .zoom-btn:active { background: rgba(212, 175, 55, 0.25); }
+
+    /* Call Interruption Banner */
+    .interruption-banner {
+      display: none;
+      background: linear-gradient(90deg, #991b1b, #b45309);
+      color: #fff;
+      padding: 10px 14px;
+      font-size: 13px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .interruption-banner.show {
+      display: flex;
+    }
+
+    .resume-btn {
+      background: #fff;
+      color: #7f1d1d;
+      border: none;
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-weight: 700;
+      font-size: 12px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    /* Main Transcript / Chat Area */
+    main {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      -webkit-overflow-scrolling: touch;
+      position: relative;
+    }
+
+    .app-shell.fullscreen-mode header,
+    .app-shell.fullscreen-mode .controls-dock {
+      display: none;
+    }
+
+    .empty-state {
+      margin: auto;
+      text-align: center;
+      max-width: 340px;
+      color: var(--text-muted);
+      line-height: 1.8;
+      font-size: 14px;
+    }
+
+    .empty-state .big-icon {
+      font-size: 42px;
+      margin-bottom: 10px;
+      display: block;
+    }
+
+    .chat-bubble {
+      background: var(--bg-card);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-right: 4px solid var(--gold);
+      border-radius: 14px;
+      padding: 12px 14px;
+      transition: font-size 0.15s ease;
+      font-size: var(--font-size);
+      line-height: 1.75;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+    }
+
+    .chat-bubble.speaker-0 { border-right-color: #d4af37; }
+    .chat-bubble.speaker-1 { border-right-color: #38bdf8; }
+    .chat-bubble.speaker-2 { border-right-color: #10b981; }
+    .chat-bubble.speaker-3 { border-right-color: #f472b6; }
+    .chat-bubble.speaker-4 { border-right-color: #a78bfa; }
+
+    .bubble-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 6px;
+      gap: 8px;
+      font-size: 12px;
+    }
+
+    .speaker-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 700;
+      color: var(--gold-light);
+      cursor: pointer;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.06);
+    }
+
+    .bubble-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--text-muted);
+      font-size: 11px;
+    }
+
+    .mini-copy-btn {
+      background: rgba(255, 255, 255, 0.08);
+      border: none;
+      color: var(--text-main);
+      border-radius: 6px;
+      padding: 3px 8px;
+      font-size: 11px;
+      cursor: pointer;
+    }
+
+    .bubble-text {
+      white-space: pre-wrap;
+      word-break: break-word;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+    .live-preview {
+      background: rgba(56, 189, 248, 0.1);
+      border: 1px dashed rgba(56, 189, 248, 0.4);
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-size: var(--font-size);
+      color: #bae6fd;
+      line-height: 1.7;
+      display: none;
+    }
+
+    .live-preview.active {
+      display: block;
+    }
+
+    /* Audio Player Bar */
+    .audio-bar {
+      display: none;
+      padding: 8px 14px;
+      background: rgba(15, 23, 42, 0.9);
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      align-items: center;
+      gap: 10px;
+    }
+
+    .audio-bar.show {
+      display: flex;
+    }
+
+    .audio-bar audio {
+      flex: 1;
+      height: 36px;
+      max-width: 100%;
+    }
+
+    /* Bottom Dock */
+    .controls-dock {
+      background: rgba(11, 19, 43, 0.96);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-top: 1px solid var(--border);
+      padding: 10px 14px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .visualizer-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .timer-display {
+      font-variant-numeric: tabular-nums;
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--gold-light);
+      min-width: 78px;
+    }
+
+    .wave-bars {
+      flex: 1;
+      height: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+    }
+
+    .wave-bar {
+      width: 3px;
+      height: 4px;
+      background: var(--gold);
+      border-radius: 3px;
+      transition: height 0.08s ease;
+    }
+
+    .segments-badge {
+      font-size: 11px;
+      color: var(--text-muted);
+      background: var(--bg-glass);
+      padding: 3px 8px;
+      border-radius: 20px;
+    }
+
+    .action-grid {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .record-btn {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      border: 3px solid var(--gold);
+      background: radial-gradient(circle, #dc2626 0%, #991b1b 100%);
+      color: #fff;
+      font-size: 24px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 20px rgba(220, 38, 38, 0.45);
+      transition: all 0.2s;
+      margin: 0 auto;
+    }
+
+    .record-btn.recording {
+      border-radius: 18px;
+      background: #ef4444;
+      animation: recGlow 1.5s infinite;
+    }
+
+    @keyframes recGlow {
+      0%, 100% { box-shadow: 0 0 12px rgba(239, 68, 68, 0.5); }
+      50% { box-shadow: 0 0 28px rgba(239, 68, 68, 0.95); }
+    }
+
+    .dock-btn-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .action-btn {
+      background: var(--bg-glass);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: var(--text-main);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      white-space: nowrap;
+    }
+
+    .action-btn.primary {
+      background: linear-gradient(135deg, #d4af37, #b8860b);
+      color: #070d1f;
+      border: none;
+      font-weight: 700;
+    }
+
+    .action-btn.success {
+      background: rgba(16, 185, 129, 0.18);
+      border-color: rgba(16, 185, 129, 0.45);
+      color: #6ee7b7;
+    }
+
+    .action-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    /* Slide-over Drawer (API Settings & Archive) */
+    .drawer-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.65);
+      backdrop-filter: blur(4px);
+      z-index: 50;
+      display: none;
+      justify-content: flex-end;
+    }
+
+    .drawer-overlay.open {
+      display: flex;
+    }
+
+    .drawer-panel {
+      width: 100%;
+      max-width: 400px;
+      height: 100%;
+      background: #0b132b;
+      border-right: 1px solid var(--border);
+      padding: calc(16px + var(--safe-top)) 16px calc(20px + var(--safe-bottom));
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      box-shadow: -8px 0 30px rgba(0, 0, 0, 0.5);
+    }
+
+    .drawer-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 12px;
+    }
+
+    .drawer-header h2 {
+      font-size: 16px;
+      color: var(--gold-light);
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .form-group label {
+      font-size: 12px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .form-control {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 10px;
+      padding: 10px 12px;
+      color: var(--text-main);
+      font-size: 13px;
+      outline: none;
+      width: 100%;
+    }
+
+    .form-control:focus {
+      border-color: var(--gold);
+    }
+
+    select.form-control option {
+      background: #0b132b;
+      color: #fff;
+    }
+
+    .hint-box {
+      background: rgba(212, 175, 55, 0.1);
+      border: 1px solid rgba(212, 175, 55, 0.3);
+      border-radius: 10px;
+      padding: 10px;
+      font-size: 12px;
+      line-height: 1.6;
+      color: #fde68a;
+    }
+
+    .archive-item {
+      background: var(--bg-glass);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .archive-item-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .archive-item-title {
+      font-weight: 700;
+      font-size: 14px;
+      color: var(--gold-light);
+    }
+
+    .archive-item-date {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .archive-actions {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      top: calc(16px + var(--safe-top));
+      left: 50%;
+      transform: translateX(-50%) translateY(-100px);
+      background: #10b981;
+      color: #022c22;
+      font-weight: 700;
+      font-size: 13px;
+      padding: 10px 18px;
+      border-radius: 30px;
+      z-index: 100;
+      transition: transform 0.25s ease;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+      white-space: nowrap;
+      max-width: 90vw;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .toast.error {
+      background: #ef4444;
+      color: #fff;
+    }
+  </style>
+</head>
+<body>
+  <div class="toast" id="toast">انجام شد</div>
+
+  <div class="app-shell" id="appShell">
+    <!-- Header -->
+    <header>
+      <div class="brand">
+        <h1>ضبط و تفکیک هوشمند جلسات</h1>
+        <div class="status-pill">
+          <span class="status-dot ready" id="statusDot"></span>
+          <span id="statusText">آماده ضبط (ذخیره خودکار ضدوقفه فعال)</span>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button class="icon-btn" id="btnNewSession" title="جلسه جدید">➕</button>
+        <button class="icon-btn" id="btnArchive" title="آرشیو جلسات">📂</button>
+        <button class="icon-btn gold" id="btnSettings" title="تنظیمات API">⚙️ API</button>
+      </div>
+    </header>
+
+    <!-- Sub-toolbar: Title, Zoom, Fullscreen, Copy All -->
+    <div class="sub-toolbar">
+      <input type="text" class="session-title-input" id="sessionTitle" placeholder="نام جلسه (مثلاً: جلسه آقای عاملی)" />
+      <div class="zoom-controls">
+        <button class="zoom-btn" id="btnFontMinus" title="کوچک‌کردن متن">A-</button>
+        <button class="zoom-btn" id="btnFontPlus" title="بزرگ‌کردن متن">A+</button>
+        <button class="zoom-btn" id="btnFullscreen" title="حالت تمام‌صفحه متن">⛶</button>
+        <button class="icon-btn gold" id="btnCopyAll" style="padding:5px 10px;font-size:12px;">📋 کپی کل متن</button>
+      </div>
+    </div>
+
+    <!-- Interruption Banner (Phone Call Recovery) -->
+    <div class="interruption-banner" id="interruptionBanner">
+      <span>📞 ضبط به‌خاطر تماس یا قفل صفحه متوقف شد؛ فایل تا این لحظه ذخیره شده است.</span>
+      <button class="resume-btn" id="btnResumeAfterCall">ادامه ضبط</button>
+    </div>
+
+    <!-- Main Chat / Transcript Area -->
+    <main id="transcriptArea">
+      <div class="empty-state" id="emptyState">
+        <span class="big-icon">🎙️</span>
+        <strong>آماده ثبت و تفکیک صدای جلسه</strong><br />
+        دکمه قرمز ضبط را بزنید تا هم‌زمان صدا با کیفیت بالا ذخیره شود (حتی در صورت تماس تلفنی، بخش‌های قبلی حفظ می‌شود). سپس با یک لمس، هوش مصنوعی گویندگان را تفکیک و متن کامل را آماده می‌کند.<br /><br />
+        <label class="icon-btn gold" style="cursor:pointer;display:inline-flex;padding:8px 14px;">
+          📁 یا آپلود فایل صوتی آماده از گوشی
+          <input type="file" id="uploadAudioInput" accept="audio/*,video/mp4" style="display:none;" />
+        </label>
+      </div>
+      <div class="live-preview" id="livePreview"></div>
+    </main>
+
+    <!-- Audio Player -->
+    <div class="audio-bar" id="audioBar">
+      <audio id="audioPlayer" controls playsinline></audio>
+    </div>
+
+    <!-- Bottom Controls Dock -->
+    <div class="controls-dock">
+      <div class="visualizer-row">
+        <div class="timer-display" id="timerDisplay">00:00:00</div>
+        <div class="wave-bars" id="waveBars"></div>
+        <div class="segments-badge" id="segmentsBadge">۰ بخش صوتی</div>
+      </div>
+
+      <div class="action-grid">
+        <div class="dock-btn-group">
+          <button class="action-btn primary" id="btnAnalyzeAI" disabled>✨ تفکیک گوینده (AI)</button>
+          <button class="action-btn" id="btnSaveFiles" disabled>💾 ذخیره ویس و متن</button>
+        </div>
+
+        <button class="record-btn" id="btnRecord" title="شروع / توقف ضبط">🎙️</button>
+
+        <div class="dock-btn-group">
+          <button class="action-btn success" id="btnLiveSTT">🗣️ تایپ زنده: روشن</button>
+          <button class="action-btn" id="btnPickFolder">📁 انتخاب پوشه ذخیره</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Settings Drawer (API Hub) -->
+  <div class="drawer-overlay" id="settingsDrawer">
+    <div class="drawer-panel">
+      <div class="drawer-header">
+        <h2>⚙️ تنظیمات کلید API و مدل‌ها</h2>
+        <button class="icon-btn" onclick="closeDrawers()">✕</button>
+      </div>
+
+      <div class="form-group">
+        <label>سرویس‌دهنده هوش مصنوعی (خارجی و ایرانی)</label>
+        <select class="form-control" id="apiProvider">
+          <optgroup label="سرویس‌های جهانی (نیازمند فیلترشکن در ایران)">
+            <option value="gemini">Google Gemini (AI Studio) — بهترین تفکیک گوینده صوتی</option>
+            <option value="openai">OpenAI (Whisper / GPT-4o Transcribe)</option>
+            <option value="groq">Groq (Whisper Large V3 Turbo — رایگان و فوق‌سریع)</option>
+            <option value="openrouter">OpenRouter (دسترسی به جمینای و مدل‌های روز)</option>
+          </optgroup>
+          <optgroup label="سرویس‌های ایرانی (بدون نیاز به فیلترشکن)">
+            <option value="avalai">AvalAI (آوال‌ای‌آی — پشتیبانی از جمینای و ویسپر)</option>
+            <option value="gapgpt">GapGPT (گپ‌جی‌پی‌تی)</option>
+            <option value="liara">Liara AI / MetisAI / سرویس ایرانی دلخواه</option>
+          </optgroup>
+        </select>
+      </div>
+
+      <div class="form-group" id="customBaseUrlGroup" style="display:none;">
+        <label>آدرس پایه سرور (Base URL)</label>
+        <input type="text" class="form-control" id="apiBaseUrl" dir="ltr" placeholder="https://api.avalai.ir/v1" />
+      </div>
+
+      <div class="form-group">
+        <label>انتخاب مدل فعال (مدل‌های منقضی‌شده حذف شده‌اند)</label>
+        <select class="form-control" id="apiModelSelect" dir="ltr"></select>
+      </div>
+
+      <div class="form-group">
+        <label>یا نام دقیق مدل دلخواه (اختیاری — در صورت خالی بودن از لیست بالا استفاده می‌شود)</label>
+        <input type="text" class="form-control" id="apiCustomModel" dir="ltr" placeholder="مثلاً: gemini-2.5-flash" />
+      </div>
+
+      <div class="form-group">
+        <label>کلید API (ذخیره امن فقط در حافظه گوشی شما)</label>
+        <input type="password" class="form-control" id="apiKeyInput" dir="ltr" placeholder="AIza... یا sk-..." />
+      </div>
+
+      <div class="hint-box" id="providerHint">
+        💡 <strong>پیشنهاد برای تفکیک دقیق صداها (گوینده ۱، گوینده ۲):</strong> Google Gemini و یا سرویس ایرانی AvalAI با مدل <code>gemini-2.5-flash</code> فایل صوتی را مستقیم گوش می‌دهند و گویندگان را دقیق جدا می‌کنند.
+      </div>
+
+      <div style="display:flex;gap:8px;margin-top:4px;">
+        <button class="action-btn primary" style="flex:1;padding:11px;" id="btnSaveApi">💾 ذخیره تنظیمات</button>
+        <button class="action-btn" style="padding:11px;" id="btnTestApi">🔌 تست اتصال</button>
+      </div>
+      <div id="apiTestResult" style="font-size:12px;line-height:1.6;"></div>
+    </div>
+  </div>
+
+  <!-- Archive Drawer -->
+  <div class="drawer-overlay" id="archiveDrawer">
+    <div class="drawer-panel">
+      <div class="drawer-header">
+        <h2>📂 آرشیو جلسات ذخیره‌شده</h2>
+        <button class="icon-btn" onclick="closeDrawers()">✕</button>
+      </div>
+      <div id="archiveList" style="display:flex;flex-direction:column;gap:10px;"></div>
+    </div>
+  </div>
+
+  <script>
+    // ==============================
+    // 1. Provider & Active Model Registry (No deprecated models)
+    // ==============================
+    const PROVIDERS = {
+      gemini: {
+        name: "Google Gemini (AI Studio)",
+        baseUrl: "https://generativelanguage.googleapis.com/v1beta",
+        customUrl: false,
+        hint: "💡 گوگل جمینای به‌صورت بومی فایل صوتی را گوش می‌دهد و تفکیک گوینده (Speaker Diarization) را با زمان‌بندی دقیق فارسی انجام می‌دهد.",
+        models: [
+          { id: "gemini-2.5-flash", label: "gemini-2.5-flash (پیشنهادی - سریع و دقیق برای صوت)" },
+          { id: "gemini-2.5-pro", label: "gemini-2.5-pro (دقت حداکثری برای جلسات شلوغ)" },
+          { id: "gemini-3.5-flash-lite", label: "gemini-3.5-flash-lite (نسخه جدید و سبک)" },
+          { id: "gemini-2.0-flash", label: "gemini-2.0-flash (پایدار و سریع)" }
+        ]
+      },
+      openai: {
+        name: "OpenAI",
+        baseUrl: "https://api.openai.com/v1",
+        customUrl: false,
+        hint: "💡 مدل‌های جدید gpt-4o-transcribe و whisper-1 دقت بسیار بالایی در تبدیل گفتار فارسی دارند.",
+        models: [
+          { id: "gpt-4o-transcribe", label: "gpt-4o-transcribe (جدیدترین مدل صوتی OpenAI)" },
+          { id: "gpt-4o-mini-transcribe", label: "gpt-4o-mini-transcribe (سریع و اقتصادی)" },
+          { id: "whisper-1", label: "whisper-1 (پایدار)" }
+        ]
+      },
+      groq: {
+        name: "Groq",
+        baseUrl: "https://api.groq.com/openai/v1",
+        customUrl: false,
+        hint: "💡 سرویس Groq مدل Whisper Large V3 Turbo را با سرعت فوق‌العاده و سهمیه رایگان ارائه می‌دهد.",
+        models: [
+          { id: "whisper-large-v3-turbo", label: "whisper-large-v3-turbo (فوق‌سریع)" },
+          { id: "whisper-large-v3", label: "whisper-large-v3 (دقت بالاتر)" }
+        ]
+      },
+      openrouter: {
+        name: "OpenRouter",
+        baseUrl: "https://openrouter.ai/api/v1",
+        customUrl: false,
+        hint: "💡 از طریق OpenRouter می‌توانید با یک کلید به مدل‌های صوتی جمینای دسترسی داشته باشید.",
+        models: [
+          { id: "google/gemini-2.5-flash", label: "google/gemini-2.5-flash (تفکیک گوینده)" },
+          { id: "google/gemini-2.5-pro", label: "google/gemini-2.5-pro (حرفه‌ای)" },
+          { id: "openai/gpt-4o-audio-preview", label: "openai/gpt-4o-audio-preview" }
+        ]
+      },
+      avalai: {
+        name: "AvalAI (ایرانی)",
+        baseUrl: "https://api.avalai.ir/v1",
+        customUrl: true,
+        hint: "🇮🇷 سرویس ایرانی بدون نیاز به فیلترشکن. مدل‌های whisper-1 و gpt-4o-transcribe برای تبدیل صوت، یا gemini-2.5-flash برای تفکیک گوینده.",
+        models: [
+          { id: "gemini-2.5-flash", label: "gemini-2.5-flash (تفکیک گوینده صوتی)" },
+          { id: "gpt-4o-transcribe", label: "gpt-4o-transcribe" },
+          { id: "whisper-1", label: "whisper-1" }
+        ]
+      },
+      gapgpt: {
+        name: "GapGPT (ایرانی)",
+        baseUrl: "https://api.gapgpt.app/v1",
+        customUrl: true,
+        hint: "🇮🇷 سرویس ایرانی بدون نیاز به فیلترشکن. آدرس پایه در صورت تغییر قابل ویرایش است.",
+        models: [
+          { id: "gemini-2.5-flash", label: "gemini-2.5-flash" },
+          { id: "whisper-1", label: "whisper-1" }
+        ]
+      },
+      liara: {
+        name: "سرویس ایرانی دلخواه",
+        baseUrl: "https://ai.liara.ir/api/v1",
+        customUrl: true,
+        hint: "🇮🇷 آدرس Base URL و نام مدل هر سرویس ایرانی سازگار با OpenAI (لیارا، متیس، هوش‌یار و...) را اینجا وارد کنید.",
+        models: [
+          { id: "whisper-1", label: "whisper-1" },
+          { id: "gemini-2.5-flash", label: "gemini-2.5-flash" },
+          { id: "gpt-4o-mini-transcribe", label: "gpt-4o-mini-transcribe" }
+        ]
+      }
+    };
+
+    // ==============================
+    // 2. IndexedDB Storage (Crash & Call Proof)
+    // ==============================
+    let db;
+    const DB_NAME = "SmartMeetingRecorderDB_v1";
+
+    function initDB() {
+      return new Promise((resolve, reject) => {
+        const req = indexedDB.open(DB_NAME, 1);
+        req.onupgradeneeded = (e) => {
+          const database = e.target.result;
+          if (!database.objectStoreNames.contains("sessions")) {
+            database.createObjectStore("sessions", { keyPath: "id" });
+          }
+        };
+        req.onsuccess = (e) => { db = e.target.result; resolve(db); };
+        req.onerror = (e) => reject(e);
+      });
+    }
+
+    function saveSessionToDB(session) {
+      return new Promise((resolve, reject) => {
+        if (!db) return resolve();
+        const tx = db.transaction("sessions", "readwrite");
+        tx.objectStore("sessions").put(session);
+        tx.oncomplete = () => resolve();
+        tx.onerror = (e) => reject(e);
+      });
+    }
+
+    function getAllSessionsFromDB() {
+      return new Promise((resolve, reject) => {
+        if (!db) return resolve([]);
+        const tx = db.transaction("sessions", "readonly");
+        const req = tx.objectStore("sessions").getAll();
+        req.onsuccess = () => resolve(req.result.sort((a, b) => b.updatedAt - a.updatedAt));
+        req.onerror = (e) => reject(e);
+      });
+    }
+
+    function deleteSessionFromDB(id) {
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction("sessions", "readwrite");
+        tx.objectStore("sessions").delete(id);
+        tx.oncomplete = () => resolve();
+        tx.onerror = (e) => reject(e);
+      });
+    }
+
+    // ==============================
+    // 3. App State
+    // ==============================
+    let state = {
+      currentSessionId: "sess_" + Date.now(),
+      title: "",
+      segments: [], // Array of Blobs (supports call interruption stitching)
+      mimeType: "audio/mp4",
+      messages: [], // { id, speaker, speakerIdx, time, text }
+      durationSec: 0,
+      isRecording: false,
+      liveSTTEnabled: true,
+      fontSize: parseInt(localStorage.getItem("smr_fontSize") || "16", 10),
+      selectedFolderHandle: null
+    };
+
+    let mediaRecorder = null;
+    let audioStream = null;
+    let currentChunks = [];
+    let timerInterval = null;
+    let autoSaveInterval = null;
+    let wakeLock = null;
+    let audioCtx = null;
+    let analyser = null;
+    let animFrameId = null;
+    let recognition = null;
+    let wasRecordingBeforeHidden = false;
+
+    // Elements
+    const elStatusDot = document.getElementById("statusDot");
+    const elStatusText = document.getElementById("statusText");
+    const elSessionTitle = document.getElementById("sessionTitle");
+    const elTranscriptArea = document.getElementById("transcriptArea");
+    const elEmptyState = document.getElementById("emptyState");
+    const elLivePreview = document.getElementById("livePreview");
+    const elAudioBar = document.getElementById("audioBar");
+    const elAudioPlayer = document.getElementById("audioPlayer");
+    const elTimerDisplay = document.getElementById("timerDisplay");
+    const elWaveBars = document.getElementById("waveBars");
+    const elSegmentsBadge = document.getElementById("segmentsBadge");
+    const elBtnRecord = document.getElementById("btnRecord");
+    const elBtnAnalyzeAI = document.getElementById("btnAnalyzeAI");
+    const elBtnSaveFiles = document.getElementById("btnSaveFiles");
+    const elBtnLiveSTT = document.getElementById("btnLiveSTT");
+    const elInterruptionBanner = document.getElementById("interruptionBanner");
+
+    // Create wave bars
+    for (let i = 0; i < 18; i++) {
+      const bar = document.createElement("div");
+      bar.className = "wave-bar";
+      elWaveBars.appendChild(bar);
+    }
+
+    function showToast(msg, isError = false) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.className = "toast show" + (isError ? " error" : "");
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => { t.classList.remove("show"); }, 3000);
+    }
+
+    function setStatus(type, text) {
+      elStatusDot.className = "status-dot " + type;
+      elStatusText.textContent = text;
+    }
+
+    function formatTime(sec) {
+      const h = String(Math.floor(sec / 3600)).padStart(2, "0");
+      const m = String(Math.floor((sec % 3600) / 60)).padStart(2, "0");
+      const s = String(sec % 60).padStart(2, "0");
+      return `${h}:${m}:${s}`;
+    }
+
+    function getSupportedMimeType() {
+      const types = [
+        "audio/mp4",
+        "audio/webm;codecs=opus",
+        "audio/webm",
+        "audio/ogg;codecs=opus"
+      ];
+      for (const t of types) {
+        if (window.MediaRecorder && MediaRecorder.isTypeSupported(t)) return t;
+      }
+      return "";
+    }
+
+    // ==============================
+    // 4. Wake Lock & Phone Call Resilience
+    // ==============================
+    async function requestWakeLock() {
+      try {
+        if ("wakeLock" in navigator) {
+          wakeLock = await navigator.wakeLock.request("screen");
+        }
+      } catch (e) { /* Ignore on unsupported browsers */ }
+    }
+
+    function releaseWakeLock() {
+      if (wakeLock) {
+        wakeLock.release().catch(() => {});
+        wakeLock = null;
+      }
+    }
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "hidden" && state.isRecording) {
+        wasRecordingBeforeHidden = true;
+        flushCurrentChunksToDB();
+      } else if (document.visibilityState === "visible") {
+        if (state.isRecording) requestWakeLock();
+        if (wasRecordingBeforeHidden && (!mediaRecorder || mediaRecorder.state === "inactive")) {
+          wasRecordingBeforeHidden = false;
+          elInterruptionBanner.classList.add("show");
+          setStatus("ready", "بخش قبلی ذخیره شد — آماده ادامه ضبط");
+        }
+      }
+    });
+
+    document.getElementById("btnResumeAfterCall").addEventListener("click", () => {
+      elInterruptionBanner.classList.remove("show");
+      startRecording();
+    });
+
+    // ==============================
+    // 5. Recording Engine (Long-Duration & iOS Safe)
+    // ==============================
+    async function startRecording() {
+      try {
+        elInterruptionBanner.classList.remove("show");
+        audioStream = await navigator.mediaDevices.getUserMedia({
+          audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true }
+        });
+
+        // Monitor audio track interruption (e.g. incoming phone call on iOS)
+        const track = audioStream.getAudioTracks()[0];
+        if (track) {
+          track.onended = () => handleRecordingInterruption();
+          track.onmute = () => {
+            if (state.isRecording) flushCurrentChunksToDB();
+          };
+        }
+
+        state.mimeType = getSupportedMimeType();
+        const options = state.mimeType ? { mimeType: state.mimeType } : {};
+        mediaRecorder = new MediaRecorder(audioStream, options);
+        currentChunks = [];
+
+        mediaRecorder.ondataavailable = (e) => {
+          if (e.data && e.data.size > 0) {
+            currentChunks.push(e.data);
+          }
+        };
+
+        mediaRecorder.onstop = async () => {
+          if (currentChunks.length > 0) {
+            const blob = new Blob(currentChunks, { type: state.mimeType || "audio/mp4" });
+            state.segments.push(blob);
+            currentChunks = [];
+          }
+          await persistCurrentSession();
+          updateAudioPlayer();
+          updateUIButtons();
+        };
+
+        // Slice every 5 seconds so data is continuously flushed
+        mediaRecorder.start(5000);
+        state.isRecording = true;
+        elBtnRecord.classList.add("recording");
+        elBtnRecord.textContent = "⏹️";
+        setStatus("recording", "در حال ضبط جلسه... (محافظت ضدوقفه فعال)");
+        await requestWakeLock();
+        startVisualizer(audioStream);
+
+        timerInterval = setInterval(() => {
+          state.durationSec++;
+          elTimerDisplay.textContent = formatTime(state.durationSec);
+        }, 1000);
+
+        // Auto-save snapshot to IndexedDB every 15 seconds
+        autoSaveInterval = setInterval(() => {
+          flushCurrentChunksToDB();
+        }, 15000);
+
+        if (state.liveSTTEnabled) startLiveSTT();
+      } catch (err) {
+        showToast("دسترسی میکروفون داده نشد: " + err.message, true);
+      }
+    }
+
+    function handleRecordingInterruption() {
+      if (!state.isRecording) return;
+      stopRecording(true);
+      elInterruptionBanner.classList.add("show");
+      showToast("وقفه در ضبط (تماس تلفنی) — فایل تا این لحظه ذخیره شد!");
+    }
+
+    function stopRecording(fromInterruption = false) {
+      state.isRecording = false;
+      elBtnRecord.classList.remove("recording");
+      elBtnRecord.textContent = "🎙️";
+      clearInterval(timerInterval);
+      clearInterval(autoSaveInterval);
+      stopVisualizer();
+      stopLiveSTT();
+      releaseWakeLock();
+
+      if (mediaRecorder && mediaRecorder.state !== "inactive") {
+        try { mediaRecorder.stop(); } catch (e) {}
+      }
+      if (audioStream) {
+        audioStream.getTracks().forEach(t => t.stop());
+        audioStream = null;
+      }
+
+      if (!fromInterruption) {
+        setStatus("ready", "ضبط ذخیره شد — آماده تفکیک گوینده یا ذخیره فایل");
+      }
+    }
+
+    async function flushCurrentChunksToDB() {
+      if (currentChunks.length === 0) return;
+      const tempSegments = [...state.segments, new Blob(currentChunks, { type: state.mimeType || "audio/mp4" })];
+      await saveSessionToDB({
+        id: state.currentSessionId,
+        title: elSessionTitle.value.trim() || defaultSessionTitle(),
+        segments: tempSegments,
+        mimeType: state.mimeType,
+        messages: state.messages,
+        durationSec: state.durationSec,
+        updatedAt: Date.now()
+      });
+    }
+
+    async function persistCurrentSession() {
+      await saveSessionToDB({
+        id: state.currentSessionId,
+        title: elSessionTitle.value.trim() || defaultSessionTitle(),
+        segments: state.segments,
+        mimeType: state.mimeType,
+        messages: state.messages,
+        durationSec: state.durationSec,
+        updatedAt: Date.now()
+      });
+    }
+
+    function defaultSessionTitle() {
+      const d = new Date();
+      return `جلسه ${d.toLocaleDateString("fa-IR")} - ${d.toLocaleTimeString("fa-IR", { hour: "2-digit", minute: "2-digit" })}`;
+    }
+
+    function getCombinedAudioBlob() {
+      if (state.segments.length === 0) return null;
+      return new Blob(state.segments, { type: state.mimeType || "audio/mp4" });
+    }
+
+    function updateAudioPlayer() {
+      const blob = getCombinedAudioBlob();
+      elSegmentsBadge.textContent = `${state.segments.length} بخش صوتی`;
+      if (blob) {
+        const url = URL.createObjectURL(blob);
+        elAudioPlayer.src = url;
+        elAudioBar.classList.add("show");
+      } else {
+        elAudioBar.classList.remove("show");
+      }
+    }
+
+    function updateUIButtons() {
+      const hasAudio = state.segments.length > 0;
+      const hasText = state.messages.length > 0;
+      elBtnAnalyzeAI.disabled = !hasAudio;
+      elBtnSaveFiles.disabled = !(hasAudio || hasText);
+    }
+
+    // Audio Visualizer
+    function startVisualizer(stream) {
+      try {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const src = audioCtx.createMediaStreamSource(stream);
+        analyser = audioCtx.createAnalyser();
+        analyser.fftSize = 64;
+        src.connect(analyser);
+        const data = new Uint8Array(analyser.frequencyBinCount);
+        const bars = elWaveBars.querySelectorAll(".wave-bar");
+
+        function draw() {
+          if (!state.isRecording) return;
+          analyser.getByteFrequencyData(data);
+          bars.forEach((b, i) => {
+            const val = data[i % data.length] || 0;
+            b.style.height = Math.max(4, Math.min(24, (val / 255) * 24)) + "px";
+          });
+          animFrameId = requestAnimationFrame(draw);
+        }
+        draw();
+      } catch (e) {}
+    }
+
+    function stopVisualizer() {
+      if (animFrameId) cancelAnimationFrame(animFrameId);
+      if (audioCtx) { audioCtx.close().catch(() => {}); audioCtx = null; }
+      elWaveBars.querySelectorAll(".wave-bar").forEach(b => b.style.height = "4px");
+    }
+
+    // ==============================
+    // 6. Live Speech-to-Text (Instant Preview)
+    // ==============================
+    function startLiveSTT() {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) return;
+      try {
+        recognition = new SR();
+        recognition.lang = "fa-IR";
+        recognition.continuous = true;
+        recognition.interimResults = true;
+
+        recognition.onresult = (event) => {
+          let interim = "";
+          for (let i = event.resultIndex; i < event.results.length; i++) {
+            const txt = event.results[i][0].transcript;
+            if (event.results[i].isFinal) {
+              addMessage("متن زنده (قبل از تفکیک)", 0, formatTime(state.durationSec), txt.trim());
+            } else {
+              interim += txt;
+            }
+          }
+          if (interim) {
+            elLivePreview.textContent = "🗣️ " + interim;
+            elLivePreview.classList.add("active");
+            elTranscriptArea.scrollTop = elTranscriptArea.scrollHeight;
+          } else {
+            elLivePreview.classList.remove("active");
+          }
+        };
+
+        recognition.onend = () => {
+          if (state.isRecording && state.liveSTTEnabled) {
+            try { recognition.start(); } catch (e) {}
+          }
+        };
+        recognition.start();
+      } catch (e) {}
+    }
+
+    function stopLiveSTT() {
+      elLivePreview.classList.remove("active");
+      if (recognition) {
+        try { recognition.onend = null; recognition.stop(); } catch (e) {}
+        recognition = null;
+      }
+    }
+
+    elBtnLiveSTT.addEventListener("click", () => {
+      state.liveSTTEnabled = !state.liveSTTEnabled;
+      elBtnLiveSTT.textContent = state.liveSTTEnabled ? "🗣️ تایپ زنده: روشن" : "🗣️ تایپ زنده: خاموش";
+      elBtnLiveSTT.classList.toggle("success", state.liveSTTEnabled);
+      if (!state.liveSTTEnabled) stopLiveSTT();
+      else if (state.isRecording) startLiveSTT();
+    });
+
+    // ==============================
+    // 7. Transcript Chat Rendering, Speaker Renaming, Zoom & Copy
+    // ==============================
+    function addMessage(speaker, speakerIdx, time, text) {
+      if (!text) return;
+      state.messages.push({ id: Date.now() + Math.random(), speaker, speakerIdx, time, text });
+      renderMessages();
+      persistCurrentSession();
+      updateUIButtons();
+    }
+
+    function renderMessages() {
+      // Remove existing bubbles
+      elTranscriptArea.querySelectorAll(".chat-bubble").forEach(el => el.remove());
+
+      if (state.messages.length === 0) {
+        elEmptyState.style.display = "block";
+        return;
+      }
+      elEmptyState.style.display = "none";
+
+      state.messages.forEach((msg) => {
+        const div = document.createElement("div");
+        div.className = `chat-bubble speaker-${msg.speakerIdx % 5}`;
+        div.innerHTML = `
+          <div class="bubble-header">
+            <span class="speaker-badge" title="برای تغییر نام گوینده ضربه بزنید">👤 ${escapeHtml(msg.speaker)}</span>
+            <div class="bubble-meta">
+              <span>${escapeHtml(msg.time || "")}</span>
+              <button class="mini-copy-btn">کپی</button>
+            </div>
+          </div>
+          <div class="bubble-text">${escapeHtml(msg.text)}</div>
+        `;
+
+        // Rename speaker across all bubbles
+        div.querySelector(".speaker-badge").addEventListener("click", () => {
+          const newName = prompt(`تغییر نام «${msg.speaker}» به نام دلخواه (مثلاً آقای عاملی):`, msg.speaker);
+          if (newName && newName.trim()) {
+            const oldName = msg.speaker;
+            state.messages.forEach(m => { if (m.speaker === oldName) m.speaker = newName.trim(); });
+            renderMessages();
+            persistCurrentSession();
+          }
+        });
+
+        // Copy single bubble
+        div.querySelector(".mini-copy-btn").addEventListener("click", () => {
+          copyToClipboard(`${msg.speaker} (${msg.time}):\n${msg.text}`);
+        });
+
+        elTranscriptArea.insertBefore(div, elLivePreview);
+      });
+
+      elTranscriptArea.scrollTop = elTranscriptArea.scrollHeight;
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function getFullTranscriptText() {
+      const title = elSessionTitle.value.trim() || defaultSessionTitle();
+      const header = `📌 ${title}\n⏱️ مدت جلسه: ${formatTime(state.durationSec)}\n${"─".repeat(30)}\n\n`;
+      const body = state.messages.map(m => `[${m.time || "--:--"}] ${m.speaker}:\n${m.text}`).join("\n\n");
+      return header + body;
+    }
+
+    async function copyToClipboard(text) {
+      try {
+        await navigator.clipboard.writeText(text);
+        showToast("متن کپی شد ✅");
+      } catch (e) {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        document.body.removeChild(ta);
+        showToast("متن کپی شد ✅");
+      }
+    }
+
+    document.getElementById("btnCopyAll").addEventListener("click", () => {
+      if (state.messages.length === 0) return showToast("متنی برای کپی وجود ندارد", true);
+      copyToClipboard(getFullTranscriptText());
+    });
+
+    // Font Size Zoom
+    function applyFontSize() {
+      document.documentElement.style.setProperty("--font-size", state.fontSize + "px");
+      localStorage.setItem("smr_fontSize", state.fontSize);
+    }
+    applyFontSize();
+
+    document.getElementById("btnFontPlus").addEventListener("click", () => {
+      state.fontSize = Math.min(28, state.fontSize + 2);
+      applyFontSize();
+    });
+    document.getElementById("btnFontMinus").addEventListener("click", () => {
+      state.fontSize = Math.max(12, state.fontSize - 2);
+      applyFontSize();
+    });
+
+    // Fullscreen text reading toggle
+    document.getElementById("btnFullscreen").addEventListener("click", () => {
+      document.getElementById("appShell").classList.toggle("fullscreen-mode");
+    });
+
+    // ==============================
+    // 8. AI Speaker Diarization & Transcription Engine
+    // ==============================
+    function blobToBase64(blob) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onloadend = () => resolve(reader.result.split(",")[1]);
+        reader.onerror = reject;
+        reader.readAsDataURL(blob);
+      });
+    }
+
+    function getApiConfig() {
+      const provider = localStorage.getItem("smr_provider") || "gemini";
+      const customModel = (localStorage.getItem("smr_customModel") || "").trim();
+      const selectedModel = localStorage.getItem("smr_model") || PROVIDERS[provider].models[0].id;
+      const baseUrl = (localStorage.getItem("smr_baseUrl") || PROVIDERS[provider].baseUrl).replace(/\/$/, "");
+      const apiKey = (localStorage.getItem("smr_apiKey") || "").trim();
+      return {
+        provider,
+        model: customModel || selectedModel,
+        baseUrl,
+        apiKey
+      };
+    }
+
+    const DIARIZATION_PROMPT = `این یک فایل صوتی از یک جلسه فارسی است. لطفاً تمام صحبت‌ها را با دقت بالا به فارسی پیاده‌سازی کن و حتماً صدای افراد مختلف را از هم تفکیک کن (مثلاً گوینده ۱، گوینده ۲، گوینده ۳ و در صورت شنیدن نام افراد در مکالمه، نام آن‌ها را بنویس).
+خروجی را دقیقاً و فقط به صورت یک آرایه JSON معتبر با این ساختار برگردان و هیچ متن اضافه‌ای خارج از JSON ننویس:
+[
+  {"speaker": "گوینده ۱", "time": "00:00", "text": "متن دقیق صحبت..."},
+  {"speaker": "گوینده ۲", "time": "00:15", "text": "پاسخ گوینده دوم..."}
+]`;
+
+    elBtnAnalyzeAI.addEventListener("click", async () => {
+      const cfg = getApiConfig();
+      if (!cfg.apiKey) {
+        showToast("لطفاً ابتدا کلید API را در تنظیمات وارد کنید", true);
+        openSettings();
+        return;
+      }
+
+      const audioBlob = getCombinedAudioBlob();
+      if (!audioBlob) return showToast("فایل صوتی موجود نیست", true);
+
+      setStatus("processing", `در حال ارسال صوت و تفکیک گوینده با ${cfg.model}...`);
+      elBtnAnalyzeAI.disabled = true;
+      elBtnAnalyzeAI.textContent = "⏳ در حال تفکیک...";
+
+      try {
+        let parsedMessages = [];
+
+        if (cfg.provider === "gemini") {
+          const base64Audio = await blobToBase64(audioBlob);
+          const mime = (audioBlob.type || "audio/mp4").split(";")[0];
+          const url = `${cfg.baseUrl}/models/${cfg.model}:generateContent?key=${encodeURIComponent(cfg.apiKey)}`;
+
+          const res = await fetch(url, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              contents: [{
+                parts: [
+                  { text: DIARIZATION_PROMPT },
+                  { inlineData: { mimeType: mime, data: base64Audio } }
+                ]
+              }],
+              generationConfig: { temperature: 0.1 }
+            })
+          });
+
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.error?.message || `خطای سرور (${res.status})`);
+          const rawText = data.candidates?.[0]?.content?.parts?.[0]?.text || "";
+          parsedMessages = parseDiarizedResponse(rawText);
+
+        } else if (cfg.model.includes("whisper") || cfg.model.includes("transcribe")) {
+          // OpenAI / Groq / Iranian Whisper-compatible Audio Transcription endpoint
+          const formData = new FormData();
+          const ext = (audioBlob.type || "").includes("webm") ? "webm" : "m4a";
+          formData.append("file", audioBlob, `meeting.${ext}`);
+          formData.append("model", cfg.model);
+          formData.append("language", "fa");
+
+          const res = await fetch(`${cfg.baseUrl}/audio/transcriptions`, {
+            method: "POST",
+            headers: { "Authorization": `Bearer ${cfg.apiKey}` },
+            body: formData
+          });
+
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.error?.message || `خطای سرور (${res.status})`);
+          parsedMessages = [{
+            speaker: "متن استخراج‌شده",
+            time: "00:00",
+            text: data.text || "متنی یافت نشد."
+          }];
+
+        } else {
+          // OpenRouter / AvalAI / OpenAI-compatible Chat Completions with input_audio
+          const base64Audio = await blobToBase64(audioBlob);
+          const format = (audioBlob.type || "").includes("webm") ? "webm" : "mp4";
+
+          const res = await fetch(`${cfg.baseUrl}/chat/completions`, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "Authorization": `Bearer ${cfg.apiKey}`
+            },
+            body: JSON.stringify({
+              model: cfg.model,
+              messages: [{
+                role: "user",
+                content: [
+                  { type: "text", text: DIARIZATION_PROMPT },
+                  { type: "input_audio", input_audio: { data: base64Audio, format: format } }
+                ]
+              }]
+            })
+          });
+
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.error?.message || `خطای سرور (${res.status})`);
+          const rawText = data.choices?.[0]?.message?.content || "";
+          parsedMessages = parseDiarizedResponse(rawText);
+        }
+
+        // Map speaker names to consistent color indexes
+        const speakerMap = {};
+        let idxCounter = 0;
+        state.messages = parsedMessages.map(item => {
+          const sp = item.speaker || "گوینده ۱";
+          if (!(sp in speakerMap)) speakerMap[sp] = idxCounter++;
+          return {
+            id: Date.now() + Math.random(),
+            speaker: sp,
+            speakerIdx: speakerMap[sp],
+            time: item.time || "00:00",
+            text: item.text || ""
+          };
+        });
+
+        renderMessages();
+        await persistCurrentSession();
+        setStatus("ready", "تفکیک گویندگان با موفقیت انجام شد ✅");
+        showToast("تفکیک گویندگان کامل شد ✅");
+
+      } catch (err) {
+        setStatus("ready", "خطا در پردازش AI");
+        showToast("خطا: " + err.message, true);
+        console.error(err);
+      } finally {
+        elBtnAnalyzeAI.disabled = false;
+        elBtnAnalyzeAI.textContent = "✨ تفکیک گوینده (AI)";
+      }
+    });
+
+    function parseDiarizedResponse(rawText) {
+      try {
+        const cleaned = rawText.replace(/```json/gi, "").replace(/```/g, "").trim();
+        const start = cleaned.indexOf("[");
+        const end = cleaned.lastIndexOf("]");
+        if (start !== -1 && end !== -1) {
+          const arr = JSON.parse(cleaned.slice(start, end + 1));
+          if (Array.isArray(arr) && arr.length > 0) return arr;
+        }
+      } catch (e) {}
+      // Fallback if model returned plain text
+      return [{ speaker: "گزارش جلسه", time: "00:00", text: rawText.trim() }];
+    }
+
+    // ==============================
+    // 9. Save / Export to Specific Folder (iPhone Files & Desktop)
+    // ==============================
+    document.getElementById("btnPickFolder").addEventListener("click", async () => {
+      if ("showDirectoryPicker" in window) {
+        try {
+          state.selectedFolderHandle = await window.showDirectoryPicker();
+          showToast(`پوشه «${state.selectedFolderHandle.name}» انتخاب شد ✅`);
+        } catch (e) {
+          showToast("انتخاب پوشه لغو شد");
+        }
+      } else {
+        showToast("در آیفون هنگام زدن «ذخیره ویس و متن»، گزینه Save to Files را بزنید و پوشه دلخواه را انتخاب کنید");
+      }
+    });
+
+    elBtnSaveFiles.addEventListener("click", async () => {
+      const safeName = (elSessionTitle.value.trim() || defaultSessionTitle()).replace(/[\\/:*?"<>|]/g, "-");
+      const audioBlob = getCombinedAudioBlob();
+      const textContent = getFullTranscriptText();
+      const textBlob = new Blob([textContent], { type: "text/plain;charset=utf-8" });
+      const ext = (audioBlob?.type || "").includes("webm") ? "webm" : "m4a";
+
+      // 1. Desktop Direct Folder Write (if user picked a folder)
+      if (state.selectedFolderHandle) {
+        try {
+          if (audioBlob) {
+            const fhAudio = await state.selectedFolderHandle.getFileHandle(`${safeName}.${ext}`, { create: true });
+            const wAudio = await fhAudio.createWritable();
+            await wAudio.write(audioBlob);
+            await wAudio.close();
+          }
+          if (state.messages.length > 0) {
+            const fhTxt = await state.selectedFolderHandle.getFileHandle(`${safeName}.txt`, { create: true });
+            const wTxt = await fhTxt.createWritable();
+            await wTxt.write(textBlob);
+            await wTxt.close();
+          }
+          showToast(`در پوشه «${state.selectedFolderHandle.name}» ذخیره شد ✅`);
+          return;
+        } catch (e) {
+          console.error(e);
+        }
+      }
+
+      // 2. iPhone / Mobile Native Share Sheet (Save to Files -> choose exact folder!)
+      const filesToShare = [];
+      if (audioBlob) filesToShare.push(new File([audioBlob], `${safeName}.${ext}`, { type: audioBlob.type || "audio/mp4" }));
+      if (state.messages.length > 0) filesToShare.push(new File([textBlob], `${safeName}.txt`, { type: "text/plain" }));
+
+      if (navigator.canShare && navigator.canShare({ files: filesToShare })) {
+        try {
+          await navigator.share({
+            title: safeName,
+            files: filesToShare
+          });
+          showToast("فایل‌ها آماده ذخیره در پوشه دلخواه شد ✅");
+          return;
+        } catch (e) {
+          if (e.name === "AbortError") return;
+        }
+      }
+
+      // 3. Standard Direct Download Fallback
+      if (audioBlob) triggerDownload(audioBlob, `${safeName}.${ext}`);
+      if (state.messages.length > 0) {
+        setTimeout(() => triggerDownload(textBlob, `${safeName}.txt`), 400);
+      }
+      showToast("فایل ویس و متن دانلود شد ✅");
+    });
+
+    function triggerDownload(blob, filename) {
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+    }
+
+    // Upload existing audio file from iPhone
+    document.getElementById("uploadAudioInput").addEventListener("change", async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      state.segments = [file];
+      state.mimeType = file.type || "audio/mp4";
+      if (!elSessionTitle.value.trim()) {
+        elSessionTitle.value = file.name.replace(/\.[^/.]+$/, "");
+      }
+      updateAudioPlayer();
+      updateUIButtons();
+      await persistCurrentSession();
+      showToast("فایل صوتی بارگذاری شد — دکمه تفکیک گوینده (AI) را بزنید ✅");
+      e.target.value = "";
+    });
+
+    // ==============================
+    // 10. Settings & Archive Drawers
+    // ==============================
+    const elApiProvider = document.getElementById("apiProvider");
+    const elApiModelSelect = document.getElementById("apiModelSelect");
+    const elApiCustomModel = document.getElementById("apiCustomModel");
+    const elApiBaseUrl = document.getElementById("apiBaseUrl");
+    const elCustomBaseUrlGroup = document.getElementById("customBaseUrlGroup");
+    const elApiKeyInput = document.getElementById("apiKeyInput");
+    const elProviderHint = document.getElementById("providerHint");
+
+    function populateProviderUI(providerKey) {
+      const p = PROVIDERS[providerKey] || PROVIDERS.gemini;
+      elApiModelSelect.innerHTML = "";
+      p.models.forEach(m => {
+        const opt = document.createElement("option");
+        opt.value = m.id;
+        opt.textContent = m.label;
+        elApiModelSelect.appendChild(opt);
+      });
+      elCustomBaseUrlGroup.style.display = p.customUrl ? "flex" : "none";
+      elApiBaseUrl.value = localStorage.getItem("smr_baseUrl_" + providerKey) || p.baseUrl;
+      elProviderHint.innerHTML = p.hint;
+    }
+
+    elApiProvider.addEventListener("change", () => {
+      populateProviderUI(elApiProvider.value);
+    });
+
+    function openSettings() {
+      const savedProvider = localStorage.getItem("smr_provider") || "gemini";
+      elApiProvider.value = savedProvider;
+      populateProviderUI(savedProvider);
+      const savedModel = localStorage.getItem("smr_model");
+      if (savedModel) elApiModelSelect.value = savedModel;
+      elApiCustomModel.value = localStorage.getItem("smr_customModel") || "";
+      elApiKeyInput.value = localStorage.getItem("smr_apiKey") || "";
+      document.getElementById("apiTestResult").textContent = "";
+      document.getElementById("settingsDrawer").classList.add("open");
+    }
+
+    function closeDrawers() {
+      document.getElementById("settingsDrawer").classList.remove("open");
+      document.getElementById("archiveDrawer").classList.remove("open");
+    }
+
+    document.getElementById("btnSettings").addEventListener("click", openSettings);
+
+    document.getElementById("btnSaveApi").addEventListener("click", () => {
+      const p = elApiProvider.value;
+      localStorage.setItem("smr_provider", p);
+      localStorage.setItem("smr_model", elApiModelSelect.value);
+      localStorage.setItem("smr_customModel", elApiCustomModel.value.trim());
+      localStorage.setItem("smr_baseUrl", elApiBaseUrl.value.trim() || PROVIDERS[p].baseUrl);
+      localStorage.setItem("smr_baseUrl_" + p, elApiBaseUrl.value.trim() || PROVIDERS[p].baseUrl);
+      localStorage.setItem("smr_apiKey", elApiKeyInput.value.trim());
+      showToast("تنظیمات API ذخیره شد ✅");
+      closeDrawers();
+    });
+
+    document.getElementById("btnTestApi").addEventListener("click", async () => {
+      const resBox = document.getElementById("apiTestResult");
+      const p = elApiProvider.value;
+      const key = elApiKeyInput.value.trim();
+      const model = elApiCustomModel.value.trim() || elApiModelSelect.value;
+      const baseUrl = (elApiBaseUrl.value.trim() || PROVIDERS[p].baseUrl).replace(/\/$/, "");
+
+      if (!key) {
+        resBox.style.color = "#f87171";
+        resBox.textContent = "❌ لطفاً کلید API را وارد کنید.";
+        return;
+      }
+
+      resBox.style.color = "#fde68a";
+      resBox.textContent = "⏳ در حال تست اتصال...";
+
+      try {
+        if (p === "gemini") {
+          const r = await fetch(`${baseUrl}/models/${model}:generateContent?key=${encodeURIComponent(key)}`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ contents: [{ parts: [{ text: "فقط بگو سلام" }] }] })
+          });
+          const d = await r.json();
+          if (!r.ok) throw new Error(d.error?.message || r.status);
+          resBox.style.color = "#34d399";
+          resBox.textContent = `✅ اتصال به ${model} برقرار است و آماده تفکیک صداست!`;
+        } else {
+          const r = await fetch(`${baseUrl}/models`, {
+            headers: { "Authorization": `Bearer ${key}` }
+          });
+          if (!r.ok) {
+            const d = await r.json().catch(() => ({}));
+            throw new Error(d.error?.message || `کد خطا ${r.status}`);
+          }
+          resBox.style.color = "#34d399";
+          resBox.textContent = `✅ اتصال به سرور ${PROVIDERS[p].name} موفقیت‌آمیز بود!`;
+        }
+      } catch (err) {
+        resBox.style.color = "#f87171";
+        resBox.textContent = "❌ خطا: " + err.message;
+      }
+    });
+
+    // Archive Drawer
+    document.getElementById("btnArchive").addEventListener("click", async () => {
+      const list = document.getElementById("archiveList");
+      list.innerHTML = "<div style='color:#94a3b8;font-size:13px;'>در حال بارگذاری...</div>";
+      document.getElementById("archiveDrawer").classList.add("open");
+
+      const sessions = await getAllSessionsFromDB();
+      list.innerHTML = "";
+      if (sessions.length === 0) {
+        list.innerHTML = "<div style='color:#94a3b8;font-size:13px;text-align:center;padding:24px;'>هنوز جلسه‌ای ذخیره نشده است.</div>";
+        return;
+      }
+
+      sessions.forEach(s => {
+        const div = document.createElement("div");
+        div.className = "archive-item";
+        const dateStr = new Date(s.updatedAt).toLocaleString("fa-IR");
+        div.innerHTML = `
+          <div class="archive-item-top">
+            <span class="archive-item-title">${escapeHtml(s.title)}</span>
+            <span class="archive-item-date">${formatTime(s.durationSec || 0)}</span>
+          </div>
+          <div class="archive-item-date">${dateStr} • ${(s.segments || []).length} بخش صوتی • ${(s.messages || []).length} پیام متنی</div>
+          <div class="archive-actions">
+            <button class="icon-btn gold btn-load">باز کردن</button>
+            <button class="icon-btn btn-del" style="color:#f87171;">حذف</button>
+          </div>
+        `;
+        div.querySelector(".btn-load").addEventListener("click", () => {
+          state.currentSessionId = s.id;
+          state.title = s.title;
+          state.segments = s.segments || [];
+          state.mimeType = s.mimeType || "audio/mp4";
+          state.messages = s.messages || [];
+          state.durationSec = s.durationSec || 0;
+          elSessionTitle.value = state.title;
+          elTimerDisplay.textContent = formatTime(state.durationSec);
+          renderMessages();
+          updateAudioPlayer();
+          updateUIButtons();
+          closeDrawers();
+          showToast("جلسه بارگذاری شد ✅");
+        });
+        div.querySelector(".btn-del").addEventListener("click", async () => {
+          if (confirm("این جلسه حذف شود؟")) {
+            await deleteSessionFromDB(s.id);
+            div.remove();
+          }
+        });
+        list.appendChild(div);
+      });
+    });
+
+    // New Session
+    document.getElementById("btnNewSession").addEventListener("click", () => {
+      if (state.isRecording) stopRecording();
+      state.currentSessionId = "sess_" + Date.now();
+      state.title = "";
+      state.segments = [];
+      state.messages = [];
+      state.durationSec = 0;
+      elSessionTitle.value = "";
+      elTimerDisplay.textContent = "00:00:00";
+      elInterruptionBanner.classList.remove("show");
+      renderMessages();
+      updateAudioPlayer();
+      updateUIButtons();
+      setStatus("ready", "جلسه جدید آماده ضبط است");
+      showToast("صفحه جدید باز شد");
+    });
+
+    // Record toggle
+    elBtnRecord.addEventListener("click", () => {
+      if (state.isRecording) stopRecording();
+      else startRecording();
+    });
+
+    // Close drawer on overlay click
+    document.querySelectorAll(".drawer-overlay").forEach(ov => {
+      ov.addEventListener("click", (e) => {
+        if (e.target === ov) closeDrawers();
+      });
+    });
+
+    // Init
+    initDB().then(() => {
+      updateUIButtons();
+    });
+  </script>
+</body>
+</html>
